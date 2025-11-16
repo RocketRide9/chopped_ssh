@@ -9,6 +9,8 @@
 #include <cstdlib>
 #include <string>
 
+#define PROJECT_NAME "chopped_ssh"
+
 inline void handle_error(char const* msg, const std::source_location& location = std::source_location::current()) {
     std::cout << location.file_name() << ':' << location.line() << std::endl;
     perror(msg);

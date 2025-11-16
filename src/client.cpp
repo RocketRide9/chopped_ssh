@@ -7,8 +7,6 @@
 
 #include "shared.hpp"
 
-#define PROJECT_NAME "my_ssh_client"
-
 std::mutex mtx_socket;
 
 void task_send(int client_fd) {

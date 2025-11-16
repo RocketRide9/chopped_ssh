@@ -7,15 +7,12 @@
 #include <mutex>
 #include <sys/socket.h>
 #include <fcntl.h>
-#include <thread>
 #include <unistd.h>
 #include <cstring>
 #include <format>
 #include <pty.h>
 
 #include "shared.hpp"
-
-#define PROJECT_NAME "my_ssh"
  
 int fork_pid = -1;
 
@@ -143,7 +140,7 @@ void task_test(std::array<int, 2> tube) {
         handle_error("test write");
     }
     char buf[BUFFER_SIZE] = {};
-    
+     
     while (true) {
         int res = read(tube[1], buf, BUFFER_SIZE_1);
     
@@ -166,12 +163,18 @@ int main(int argc, char **argv) {
         return 1;
     }
     
-    struct sigaction act = {};
-    act.sa_handler = &intHandler;
-    if (false && sigaction(SIGINT, &act, nullptr) == -1)
-    {
-        handle_error("sigaction");
-    }
+    auto tube = start_shell();
+    
+    fcntl(tube[1], F_SETFL, O_NONBLOCK);
+    
+    task_test(tube);
+    
+    // struct sigaction act = {};
+    // act.sa_handler = &intHandler;
+    // if (false && sigaction(SIGINT, &act, nullptr) == -1)
+    // {
+    //     handle_error("sigaction");
+    // }
     
     auto server_fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
     
@@ -209,11 +212,6 @@ int main(int argc, char **argv) {
         SOCK_CLOEXEC
     );
     
-    auto tube = start_shell();
-    
-    fcntl(tube[1], F_SETFL, O_NONBLOCK);
-    
-    task_test(tube);
     server_loop(client_fd, tube);
     
     // std::thread th_test(task_test, tube);
