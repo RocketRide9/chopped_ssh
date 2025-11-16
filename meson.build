@@ -1,0 +1,8 @@
+project('my_ssh', 'cpp',
+  version : '0.1',
+  default_options : ['warning_level=3',
+                     'cpp_std=c++23'])
+
+# add_project_arguments(language: 'cpp')
+                     
+subdir('src')
